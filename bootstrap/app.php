@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
         'verify.token' => \App\Http\Middleware\VerifyBearerToken::class,
     ]);
+    // $middleware->validateCsrfTokens(['api/*']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
 
