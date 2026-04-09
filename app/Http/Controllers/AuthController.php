@@ -2,7 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\auth\LoginRequest;
+use App\Http\Requests\RegisterRequest;
+use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AuthController extends Controller
 {
@@ -11,37 +18,34 @@ class AuthController extends Controller
     {
         return view('auth.login');
     }
-    public function login(Request $request)
+   public function login(LoginRequest $request)
     {
-        $credentials = $request->only('email', 'password');
+    
 
-        if (auth()->attempt($credentials)) {
-            return redirect()->intended('dashboard');
-        }
-
-        return back()->withErrors([
-            'email' => 'Invalid credentials.',
-        ]);
+    if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+        $request->session()->regenerate();
+        return redirect()->intended(route('dashboard.index', absolute: false));
+    }
+    return redirect()->back()->withInput()->withErrors([
+        'email' => 'These credentials do not match our records.'
+    ]);
     }
     public function showRegistrationForm()
     {
         return view('auth.register');
     }
-    public function register(Request $request){
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
+    public function register(RegisterRequest $request){
+       $validated = $request->validated();
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
         ]);
 
-        $user = \App\Models\User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => bcrypt($request->password),
-        ]);
-
+       
+        event(new Registered($user));
         auth()->login($user);
-
         return redirect()->intended('dashboard');
     }
 }
