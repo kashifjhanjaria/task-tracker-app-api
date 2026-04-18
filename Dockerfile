@@ -14,6 +14,7 @@ WORKDIR /var/www
 COPY . /var/www
 
 # Install Laravel dependencies
+ENV COMPOSER_PROCESS_TIMEOUT=600
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader
 
 # Copy entrypoint

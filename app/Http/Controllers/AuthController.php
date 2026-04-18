@@ -20,11 +20,11 @@ class AuthController extends Controller
     }
    public function login(LoginRequest $request)
     {
-    
+
 
     if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
         $request->session()->regenerate();
-        return redirect()->intended(route('dashboard.index', absolute: false));
+        return redirect()->intended(route('dashboard', absolute: false));
     }
     return redirect()->back()->withInput()->withErrors([
         'email' => 'These credentials do not match our records.'
@@ -43,9 +43,17 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-       
+
         event(new Registered($user));
         auth()->login($user);
-        return redirect()->intended('dashboard');
+        return redirect()->intended(route('dashboard', absolute: false));
+    }
+    public function logout(Request $request)
+    {
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect('/');
     }
 }

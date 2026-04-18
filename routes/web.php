@@ -19,11 +19,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('email/verify', [EmailVerificationController::class, 'show'])->name('verification.notice');
     Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware('signed')->name('verification.verify');
-    Route::post('email/resend', [EmailVerificationController::class, 'resend'])->name('verification.resend');
-});
-Route::middleware(['auth' , 'verified'])->group(function () {
-    
+    // Route::post('email/resend', [EmailVerificationController::class, 'resend'])->name('verification.resend');
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
-    Route::resource('dashboard', DashboardController::class);
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])->name('verification.send');
+    });
+Route::middleware(['auth' , 'verified'])->group(function () {
+    Route::get('dashboard', [DashboardController::class , 'index'])->name('dashboard');
     Route::redirect('/', 'dashboard');
 });
