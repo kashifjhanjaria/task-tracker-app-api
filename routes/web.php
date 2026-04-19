@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,11 @@ Route::middleware('guest')->group(function () {
         Route::post('login', [AuthController::class, 'login'])->name('login.post')->middleware('throttle:login');
         Route::get('register', [AuthController::class, 'showRegistrationForm'])->name('register');
         Route::post('register', [AuthController::class, 'register'])->name('register.post');
+        Route::get('forget-password' , [PasswordResetController::class , 'showForgetPasswordForm'])->name('password.request');
+        Route::post('forget-password' , [PasswordResetController::class , 'sendResetLinkEmail'])->name('password.email');
+        Route::get('reset-password/{token}' , [PasswordResetController::class , 'showPasswordResetForm'])->name('password.reset');
+        
+        Route::post('reset-password' , [PasswordResetController::class , 'reset'])->name('password.store');
 });
 Route::middleware('auth')->group(function () {
     Route::get('email/verify', [EmailVerificationController::class, 'show'])->name('verification.notice');
