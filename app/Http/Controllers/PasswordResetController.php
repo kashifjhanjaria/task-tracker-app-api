@@ -39,6 +39,7 @@ class PasswordResetController extends Controller
                 $user->forceFill([
                     'password' => bcrypt($password)
                 ])->save();
+                event(new PasswordReset($user));
                 $user->setRememberToken(\Str::random(60));
             }
         );
